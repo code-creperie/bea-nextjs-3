@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String    
+  createdAt   DateTime  @default(now())
+
+  comments Comment[] // Relation field: A book can have many comments
+}
+
+model Comment {
+  id           Int      @id @default(autoincrement())
+  author       String
+  commentText  String   @map("comment_text") // Maps to comment_text column
+  createdAt   DateTime  @default(now())
+  bookId Int   // Foreign key field
+  
+  book   Book  @relation(fields: [bookId], references: [id], onDelete: Cascade) // Relation field: A comment belongs to a book
+}
+
+// in prisma/schema.prisma
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  price       Float
+  imageUrl    String   @map("image_url")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
